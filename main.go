@@ -34,6 +34,10 @@ type reportIPs struct {
 	IPs  []reportedIP `json:"ips"`
 }
 
+type requestAssignment struct {
+	Type string `json:"type"`
+}
+
 type reportedIP struct {
 	Address   string                 `json:"address"`
 	OpenPorts []string               `json:"openPorts,omitempty"`
@@ -139,6 +143,10 @@ func runClient(wsURL, token, ports, rate string) error {
 			if env.Error != "" {
 				fmt.Printf("[WARN] assignment error: %s\n", env.Error)
 				time.Sleep(15 * time.Second)
+				if err := sendJSON(conn, requestAssignment{Type: "request_assignment"}); err != nil {
+					fmt.Printf("[ERROR] requesting new assignment: %v\n", err)
+					return err
+				}
 				continue
 			}
 			if env.IPRange == "" {
